@@ -3,6 +3,15 @@ set -euo pipefail
 
 echo "Installing non-Nix packages..."
 
+# Ensure ~/.local/bin and ~/.pi/agent/bin are in PATH for the current session
+# (and so pi's installer detects ~/.local/bin on PATH)
+for dir in "$HOME/.local/bin" "$HOME/.pi/agent/bin"; do
+  case ":$PATH:" in
+    *":$dir:"*) ;;
+    *) export PATH="$dir:$PATH" ;;
+  esac
+done
+
 # Pi coding agent harness (https://pi.dev)
 if ! command -v pi >/dev/null 2>&1; then
   echo "Installing pi..."
@@ -10,12 +19,6 @@ if ! command -v pi >/dev/null 2>&1; then
 else
   echo "pi is already installed ($(pi --version)). Skipping."
 fi
-
-# Ensure ~/.local/bin is in PATH for the current session so pi (and other tools) can be used immediately
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) export PATH="$HOME/.local/bin:$PATH" ;;
-esac
 
 # Pi extensions
 if command -v pi >/dev/null 2>&1; then

@@ -1,5 +1,18 @@
 { pkgs, username, homeDirectory, ... }:
 
+let
+  # Idempotently ensure user-installed non-Nix binaries (~/.local/bin, ~/.pi/agent/bin) stay on PATH
+  # even in non-login bash shells or after /etc/profile resets PATH when __HM_SESS_VARS_SOURCED=1.
+  userBinPathSnippet = ''
+    for _dir in "$HOME/.local/bin" "$HOME/.pi/agent/bin"; do
+      case ":$PATH:" in
+        *":$_dir:"*) ;;
+        *) export PATH="$_dir:$PATH" ;;
+      esac
+    done
+    unset _dir
+  '';
+in
 {
   home.username = username;
   home.homeDirectory = homeDirectory;
@@ -8,9 +21,10 @@
   # Let Home Manager manage itself
   programs.home-manager.enable = true;
 
-  # Ensure ~/.local/bin is in PATH for non-Nix binaries (herdr, pi, etc.)
+  # Ensure ~/.local/bin and ~/.pi/agent/bin are in PATH for non-Nix binaries (herdr, pi, etc.)
   home.sessionPath = [
     "$HOME/.local/bin"
+    "$HOME/.pi/agent/bin"
   ];
 
   # Enable font discovery for Nix-installed fonts
@@ -31,8 +45,19 @@
   programs.zsh = {
     enable = true;
     syntaxHighlighting.enable = true;
+    profileExtra = userBinPathSnippet;
+    initContent = userBinPathSnippet;
   };
-  programs.bash.enable = true;
+  programs.bash = {
+    enable = true;
+    profileExtra = userBinPathSnippet;
+    initExtra = ''
+      if [ -z "''${__HM_SESS_VARS_SOURCED-}" ] && [ -f "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
+        . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+      fi
+      ${userBinPathSnippet}
+    '';
+  };
 
   # Git
   programs.git = {
