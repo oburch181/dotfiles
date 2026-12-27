@@ -5,13 +5,14 @@ let
   # and Homebrew (on macOS) stay on PATH even in non-login bash shells or after /etc/profile
   # resets PATH when __HM_SESS_VARS_SOURCED=1.
   userBinPathSnippet = ''
-    for _dir in "$HOME/.local/bin" "$HOME/.pi/agent/bin"; do
-      case ":$PATH:" in
-        *":$_dir:"*) ;;
-        *) export PATH="$_dir:$PATH" ;;
-      esac
-    done
-    unset _dir
+    case ":$PATH:" in
+      *":$HOME/.local/bin:"*) ;;
+      *) export PATH="$HOME/.local/bin:$PATH" ;;
+    esac
+    case ":$PATH:" in
+      *":$HOME/.pi/agent/bin:"*) ;;
+      *) export PATH="$HOME/.pi/agent/bin:$PATH" ;;
+    esac
     if [ -x /opt/homebrew/bin/brew ]; then
       eval "$(/opt/homebrew/bin/brew shellenv)"
     elif [ -x /usr/local/bin/brew ]; then

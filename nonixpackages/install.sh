@@ -38,7 +38,9 @@ if ! command -v herdr >/dev/null 2>&1; then
   curl -fsSL https://herdr.dev/install.sh | sh
 else
   echo "Updating herdr..."
-  herdr update
+  if ! herdr update; then
+    echo "Note: Could not update herdr (if running inside a herdr session, detach and run 'herdr update' manually). Continuing..."
+  fi
 fi
 
 # Hermes Agent (https://hermesagent.com)
