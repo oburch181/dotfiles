@@ -10,7 +10,7 @@ A cross-platform developer environment configuration managed by **Nix Flakes** a
   - [Helix](https://helix-editor.com/) (default editor with Tokyo Night theme and relative line numbers).
   - [Micro](https://github.com/zyedidia/micro) (modern terminal text editor).
 - **Terminal & Multiplexer**:
-  - [WezTerm](https://wezfurlong.org/wezterm/) (GPU-accelerated terminal emulator installed via Nix and configured with Tokyo Night & JetBrainsMono Nerd Font).
+  - [WezTerm](https://wezfurlong.org/wezterm/) (GPU-accelerated terminal emulator configured with Tokyo Night & JetBrainsMono Nerd Font; installed via Nix on Ubuntu and Homebrew cask on macOS).
   - [Tmux](https://github.com/tmux/tmux) (terminal multiplexer optimized with zero escape delay for editing).
 - **Languages & Runtimes**:
   - `nodejs` (Node.js runtime with `npm`, required for `pi`).
@@ -20,6 +20,10 @@ A cross-platform developer environment configuration managed by **Nix Flakes** a
   - `glow` (Markdown renderer for the terminal).
   - `pi` (Pi coding agent harness, configured with `pi-web-access` and `pi-subagents` extensions).
   - `herdr` (terminal workspace manager for AI coding agents, installed via `nonixpackages/`).
+  - `hermes` (Hermes Agent CLI, installed non-interactively via `nonixpackages/`).
+  - **Docker**:
+    - **macOS**: [Colima](https://github.com/abiosoft/colima) + `docker`, `docker-compose`, and `docker-buildx` installed via Homebrew in `nonixpackages/`.
+    - **Ubuntu / WSL**: Docker Engine (`docker-ce`, `docker-compose-plugin`, `docker-buildx-plugin`) installed via Docker's official `apt` repository in `nonixpackages/`.
 - **Git**: Pre-configured with default branch `main` and rebase on pull.
 
 ---
@@ -41,7 +45,7 @@ A cross-platform developer environment configuration managed by **Nix Flakes** a
 
 ### Automated Installation
 
-You can bootstrap your entire environment with a single command. The installer will automatically install Nix (if not already installed), apply the Home Manager configuration for your operating system, and install any auxiliary non-Nix packages.
+You can bootstrap or update your entire environment with a single command. The installer will automatically install Nix (if not already installed), update flake inputs (`nix flake update`), apply the Home Manager configuration for your operating system, and install or update any auxiliary non-Nix packages (including `pi`, `herdr`, and Docker/Colima).
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/dotfiles.git ~/.dotfiles

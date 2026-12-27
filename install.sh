@@ -24,8 +24,10 @@ case "$OS" in
     ;;
 esac
 
-# 4. Launch Home Manager from the flake
+# 4. Update flake inputs and launch Home Manager from the flake
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "Updating Nix flake inputs..."
+nix flake update --flake "${SCRIPT_DIR}"
 echo "Applying Home Manager configuration for '${TARGET}'..."
 nix run home-manager/master -- switch --flake "${SCRIPT_DIR}#${TARGET}" -b backup
 

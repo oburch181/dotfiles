@@ -1,8 +1,9 @@
 { pkgs, username, homeDirectory, ... }:
 
 let
-  # Idempotently ensure user-installed non-Nix binaries (~/.local/bin, ~/.pi/agent/bin) stay on PATH
-  # even in non-login bash shells or after /etc/profile resets PATH when __HM_SESS_VARS_SOURCED=1.
+  # Idempotently ensure user-installed non-Nix binaries (~/.local/bin, ~/.pi/agent/bin)
+  # and Homebrew (on macOS) stay on PATH even in non-login bash shells or after /etc/profile
+  # resets PATH when __HM_SESS_VARS_SOURCED=1.
   userBinPathSnippet = ''
     for _dir in "$HOME/.local/bin" "$HOME/.pi/agent/bin"; do
       case ":$PATH:" in
@@ -11,6 +12,11 @@ let
       esac
     done
     unset _dir
+    if [ -x /opt/homebrew/bin/brew ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x /usr/local/bin/brew ]; then
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
   '';
 in
 {
@@ -36,7 +42,6 @@ in
     glow
     nodejs
     bun
-    wezterm
     cmake
     nerd-fonts.jetbrains-mono
   ];
@@ -99,9 +104,11 @@ in
     };
   };
 
-  # WezTerm
+  # WezTerm (on macOS, installed via Homebrew cask in nonixpackages/install.sh
+  # because nixpkgs wezterm can fail to compile from source on aarch64-darwin)
   programs.wezterm = {
     enable = true;
+    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.emptyDirectory else pkgs.wezterm;
     extraConfig = ''
       local wezterm = require 'wezterm'
       local config = wezterm.config_builder()
